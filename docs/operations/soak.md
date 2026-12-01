@@ -41,6 +41,14 @@ Keduanya menulis `phpx-soaklong.toml` (konfig persis), `phpx-soaklong.log`,
   pada kegagalan injeksi (mis. loop `crash.php`), lalu pulih.
 - Laporan masuk ke catatan rilis; log mentah disimpan 30 hari.
 
+## SLO soak formal
+
+`scripts/check-soak-slo.sh` / `check-soak-slo.ps1 <dir-arsip>` memvalidasi
+SLO formal (lihat tabel ambang di `resilience.md`): konservasi
+(completed>0, failed/timeouts/rejected/circuit == 0), restart bersih
+(restarts == recycled, drained, semua healthy), slope RSS <= +10 KB/mnt,
+band RSS <= 2048 KB. Kedua arsip di bawah lolos 7/7 cek.
+
 ## Rekaman run (bukti arsip)
 
 ### 2026-11-25: 6 jam, persistent/release, Windows nativ (+)

@@ -53,10 +53,18 @@ Budget recovery berasal dari konfig pool di test (`startup_timeout` 15 dtk,
 | Penolakan kerja baru saat drain | < 4_000 ms | `p1a_resilience::drain_with_in_flight_...` (eksisting) |
 | Konservasi short soak (120 req, crash tiap ke-10) | completed + failed == total, restarts == 12, semua Ready, tanpa Failed | `p1a_resilience::short_soak_...` (eksisting) |
 | Smoke bench-lab (CI) | failures == 0 | `bench-lab.sh --max-failures 0` (rps/p95 tetap input RC manual, bukan SLA lintas mesin) |
+| Konservasi long-soak (60 mnt dan 6 jam) | completed>0, failed/timeouts/rejected/circuit == 0 | `check-soak-slo.sh/.ps1` SLO-1a/1b pada arsip |
+| Restart bersih long-soak | restarts == recycled, active/waiting == 0 di akhir, semua worker healthy | SLO-2a/2b/2c (147/147 recycle-budget pada 6 jam; 25/25 pada 60 mnt) |
+| Slope RSS long-soak | <= +10 KB/mnt (bukti: +3,6 dan -0,86) | SLO-3 |
+| Band RSS long-soak | maks-min <= 2048 KB (bukti: 324 dan 580 KB) | SLO-4 |
 
-Slope RSS long-soak tetap observasi saja untuk saat ini (arsip 60 menit:
-+3,6 KB/menit; run 6 jam 2026-11-25: -0,86 KB/menit, 73.600/73.600 tanpa
-gagal): tren 24 jam masih diperlukan sebelum cap slope formal ditetapkan.
+SLO soak di atas formal dan ditegakkan oleh `scripts/check-soak-slo.sh` /
+`check-soak-slo.ps1` (keluar 0 = semua PASS, 1 = ada FAIL) terhadap direktori
+arsip (`phpx-soaklong-rss.csv` + `phpx-soaklong.out.metrics`). Cap longgar
+sengaja (~3x dari bukti) agar menangkap regresi, bukan noise mesin.
+Lingkup: satu-node dev. Floor rps/p95 formal tetap pekerjaan RC (butuh
+hardware RC + workload dikonci) — soak panjang tidak mengukur distribusi
+latensi; tren 24 jam tetap pekerjaan lanjutan.
 
 ## Autoscale adaptif (P2, eksperimental opt-in)
 

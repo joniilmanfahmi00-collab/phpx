@@ -48,8 +48,10 @@ fail-closed yang jujur.
 - Perilaku recovery dan memori kini punya ambang penerimaan (lihat
   `resilience.md`: cap recovery per-leg, cap kill->first-200, cap recycle
   guardian, cap fail-fast sirkuit/drain, konservasi soak, bench-lab
-  `--max-failures 0` di CI). Rekor reprodusibilitas multi-run dan SLO
-  (floor rps/p95, cap slope RSS) masih pekerjaan lanjutan.
+  `--max-failures 0` di CI, plus SLO soak formal SLO-1–SLO-4 yang ditegakkan
+  `check-soak-slo.sh/.ps1` pada arsip 60 mnt dan 6 jam). Rekor
+  reprodusibilitas multi-run dan floor rps/p95 (butuh hardware RC + workload
+  dikonci) masih pekerjaan lanjutan.
 - Matriks kompatibilitas menandai sisa batas SAPI dengan test yang dipin;
   session/JSON/form/komentar/REST tercakup di app asli.
 - Tidak ada isu keamanan kritis yang belum selesai; cerita integritas data
