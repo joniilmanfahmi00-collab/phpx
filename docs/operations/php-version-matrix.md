@@ -10,6 +10,7 @@
 | 8.3 | Didukung, teruji-CI bila tersedia | `phpx doctor` -> yes. Fixture vanilla lolos. |
 | 8.4 | Didukung, default `php_version = "8.4"` | Basis runtime Docker `php:8.4-cli-bookworm`. Fixture vanilla lolos. |
 | 8.5 | Best-effort | `doctor` menandai yes bila string `8.5` ditemukan; matriks CI penuh adalah hardening M4. |
+| 8.6 | Best-effort (panganyarna upstream) | `doctor` -> `unverified` (daptar target kode masih 8.3/8.4/8.5 — pin embed dijaga alesan ABI, bukan anomali). Vanilla lolos di WSL Debian 13 (`8.6.0 NTS`, 2026-12-07). Matriks penuh + keputusan pin menunggu. |
 | < 8.3 (8.1, 8.2, 7.x) | Tak terverifikasi | `doctor` mencetak `unverified`. Mungkin jalan untuk fixture vanilla tetapi tidak diklaim. Ajukan isu beserta output `phpx doctor --json`. |
 | Fork PHP / build kustom | Tak terverifikasi | Wajib menyediakan CLI `php` di PATH atau set `PHPX_PHP_BIN`. NTS/ZTS keduanya ditoleransi di M3 (CLI one-shot); audit SAPI embed adalah M4/M6. |
 

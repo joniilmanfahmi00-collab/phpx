@@ -23,7 +23,7 @@ Floor rps/p95 absolut ngan sah di hardware stabil (`baseline.md`).
 | CPU | AMD A8-9600 4C+6G, 4C/4T | vCPU sama 4x |
 | RAM | 8 GiB host | 3,3 GiB VM (kunci via `.wslconfig` di bawah) |
 | Disk | SSD JOINT 256GB + HDD HGST 500GB | vhdx sparse `/dev/sdd` 1007G |
-| PHP | 8.3.30 ZTS (matriks ✅) | 8.6.0 NTS `unverified` + `gd`/`intl` missing |
+| PHP | 8.3.30 ZTS (matriks ✅) | 8.6.0 NTS (panganyarna upstream — `apt` trixie narik 8.6, sanes anomali; di luar matriks 8.3–8.5 = `unverified`) + `gd`/`intl` missing |
 | rustc/phpx | 1.99.1 / 0.1.0 | 1.99.1 / 0.1.0 (build WSL) |
 | Status | **shared-controlled** (mesin harian + prosedur §4) | **shared-controlled** |
 
