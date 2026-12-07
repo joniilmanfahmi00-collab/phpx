@@ -34,7 +34,7 @@ WC_LIST_OUT=$("$WP" wc product list --slug=smoke-pixel --fields=id --format=ids 
 echo "[wc-smoke] wc list: $WC_LIST_OUT"
 ID=$(echo "$WC_LIST_OUT" | tr ' ' '\n' | grep -E '^[0-9]+$' | head -1 || true)
 if [ -z "${ID:-}" ]; then
-  WC_CREATE_OUT=$("$WP" wc product create --path="$DIR" --user=admin --name="Smoke Pixel" --slug=smoke-pixel --type=simple --status=publish --regular_price=25 --stock_status=instock --catalog_visibility=visible --porcelain 2>&1 || true)
+  WC_CREATE_OUT=$("$WP" wc product create --path="$DIR" --user=admin --name="Smoke Pixel" --slug=smoke-pixel --type=simple --status=publish --regular_price=25 --catalog_visibility=visible --porcelain 2>&1 || true)
   echo "[wc-smoke] wc create: $WC_CREATE_OUT"
   ID=$(echo "$WC_CREATE_OUT" | grep -E '^[0-9]+$' | head -1 || true)
 fi
@@ -48,7 +48,7 @@ if [ -z "${ID:-}" ]; then
   "$WP" post term add "$ID" product_type simple --path="$DIR" >/dev/null 2>&1 || true
 fi
 echo "[wc-smoke] product id=$ID detail:"
-"$WP" wc product get "$ID" --fields=id,slug,status,catalog_visibility,stock_status,price --path="$DIR" --user=admin 2>&1 || true
+"$WP" wc product get "$ID" --fields=id,slug,status,type,catalog_visibility,price --path="$DIR" --user=admin 2>&1 || true
 "$WP" post meta set "$ID" _price 25 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _regular_price 25 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _stock_status instock --path="$DIR" >/dev/null
