@@ -28,11 +28,18 @@ fi
 # `wp post create --post_type=product` leaves the product resolvable via its
 # permalink and REST while the shop loop hides it (exactly the observed
 # 12-pass/1-fail signature). Fall back to the raw-post path on older stacks.
-ID=$("$WP" wc product list --slug=smoke-pixel --fields=id --format=ids --path="$DIR" --user=admin 2>/dev/null | tr ' ' '\n' | head -1 || true)
+# WC command output is echoed (not suppressed) so the next CI red shows which
+# branch ran; numeric IDs are filtered so warnings never become the ID.
+WC_LIST_OUT=$("$WP" wc product list --slug=smoke-pixel --fields=id --format=ids --path="$DIR" --user=admin 2>&1 || true)
+echo "[wc-smoke] wc list: $WC_LIST_OUT"
+ID=$(echo "$WC_LIST_OUT" | tr ' ' '\n' | grep -E '^[0-9]+$' | head -1 || true)
 if [ -z "${ID:-}" ]; then
-  ID=$("$WP" wc product create --path="$DIR" --user=admin --name="Smoke Pixel" --slug=smoke-pixel --type=simple --status=publish --regular_price=25 --stock_status=instock --catalog_visibility=visible --porcelain 2>/dev/null || true)
+  WC_CREATE_OUT=$("$WP" wc product create --path="$DIR" --user=admin --name="Smoke Pixel" --slug=smoke-pixel --type=simple --status=publish --regular_price=25 --stock_status=instock --catalog_visibility=visible --porcelain 2>&1 || true)
+  echo "[wc-smoke] wc create: $WC_CREATE_OUT"
+  ID=$(echo "$WC_CREATE_OUT" | grep -E '^[0-9]+$' | head -1 || true)
 fi
 if [ -z "${ID:-}" ]; then
+  echo "[wc-smoke] WC CLI unavailable, using raw-post fallback"
   if ! "$WP" post get 12 --path="$DIR" >/dev/null 2>&1; then
     "$WP" post create --path="$DIR" --post_type=product --post_title="Smoke Pixel" \
       --post_status=publish --porcelain >/dev/null
@@ -40,12 +47,15 @@ if [ -z "${ID:-}" ]; then
   ID=$("$WP" post list --path="$DIR" --post_type=product --fields=ID --format=ids | tr ' ' '\n' | head -1)
   "$WP" post term add "$ID" product_type simple --path="$DIR" >/dev/null 2>&1 || true
 fi
+echo "[wc-smoke] product id=$ID detail:"
+"$WP" wc product get "$ID" --fields=id,slug,status,catalog_visibility,stock_status,price --path="$DIR" --user=admin 2>&1 || true
 "$WP" post meta set "$ID" _price 25 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _regular_price 25 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _stock_status instock --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _stock 100 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _visibility visible --path="$DIR" >/dev/null 2>&1 || true
 # Catalog visibility taxonomy (newer WC hides products without it from the shop
-# loop while product/REST still resolve). Best-effort across wp-cli versions.
-"$WP" wc product update "$ID" --catalog_visibility=visible --status=publish --path="$DIR" >/dev/null 2>&1 || true
-echo "[wc-smoke] ready at $DIR ($("$WP" plugin get woocommerce --field=version --path="$DIR" 2>/dev/null || echo version-unknown), product id=$ID)"
+# loop while product/REST still resolve). Echoed so CI shows success/failure.
+"$WP" wc product update "$ID" --catalog_visibility=visible --status=publish --path="$DIR" --user=admin 2>&1 || true
+WC_VER=$("$WP" plugin get woocommerce --field=version --path="$DIR" 2>&1 || true)
+echo "[wc-smoke] ready at $DIR (wc-version='${WC_VER:-unknown}', product id=$ID)"
