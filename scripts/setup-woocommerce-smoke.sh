@@ -59,3 +59,14 @@ echo "[wc-smoke] product id=$ID detail:"
 "$WP" wc product update "$ID" --catalog_visibility=visible --status=publish --path="$DIR" --user=admin 2>&1 || true
 WC_VER=$("$WP" plugin get woocommerce --field=version --path="$DIR" 2>&1 || true)
 echo "[wc-smoke] ready at $DIR (wc-version='${WC_VER:-unknown}', product id=$ID)"
+# --- Shop-loop diagnostics (CI forensics for woocommerce_shop_lists_product) ---
+# Server-side state the shop loop depends on, dumped verbatim so a red run
+# shows whether the product, its terms, its lookup row, the shop page, the
+# active theme, or store visibility is the odd one out.
+echo "[wc-smoke] theme: $("$WP" theme list --status=active --fields=name,version --format=csv --path="$DIR" 2>&1 || true)"
+for opt in woocommerce_shop_page_id woocommerce_coming_soon woocommerce_hide_out_of_stock_items template stylesheet; do
+  echo "[wc-smoke] option $opt=$("$WP" option get "$opt" --path="$DIR" 2>&1 || true)"
+done
+echo "[wc-smoke] terms product_type: $("$WP" post term list "$ID" product_type --fields=slug --format=csv --path="$DIR" 2>&1 || true)"
+echo "[wc-smoke] terms product_visibility: $("$WP" post term list "$ID" product_visibility --fields=slug --format=csv --path="$DIR" 2>&1 || true)"
+"$WP" eval "global \$wpdb; \$p = wc_get_product($ID); echo '[wc-smoke] wc_get_product: ' . json_encode(\$p ? array(\$p->get_type(), \$p->get_status(), \$p->get_catalog_visibility(), \$p->get_stock_status(), \$p->is_visible(), \$p->is_purchasable(), \$p->get_price()) : null) . PHP_EOL; \$r = \$wpdb->get_results(\"SELECT product_id, stock_status, min_price, max_price FROM {\$wpdb->prefix}wc_product_meta_lookup WHERE product_id = $ID\"); echo '[wc-smoke] lookup: ' . json_encode(\$r) . PHP_EOL; echo '[wc-smoke] wc tables: ' . implode(',', array_filter(\$wpdb->get_col(\"SHOW TABLES\"), function(\$t){ return strpos(\$t, 'wc_') !== false || strpos(\$t, 'woocommerce') !== false; })) . PHP_EOL;" --path="$DIR" 2>&1 || true

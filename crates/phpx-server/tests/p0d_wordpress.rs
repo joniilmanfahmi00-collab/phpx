@@ -487,13 +487,28 @@ async fn woocommerce_shop_lists_product() {
         .unwrap();
     let (code, body, _) = get(&client, &base, "/shop/").await;
     assert_eq!(code, 200, "shop must be 200");
+    let lower = body.to_ascii_lowercase();
+    let body_tag: String = body
+        .split("<body")
+        .nth(1)
+        .map(|s| format!("<body{}", s.chars().take(400).collect::<String>()))
+        .unwrap_or_default();
+    let main_tag: String = body
+        .split("<main")
+        .nth(1)
+        .map(|s| format!("<main{}", s.chars().take(600).collect::<String>()))
+        .unwrap_or_default();
     assert!(
         body.contains("Smoke Pixel"),
-        "smoke product missing from shop (len={}, no-products={}, add-to-cart={}, head: {})",
+        "smoke product missing from shop (len={}, no-products={}, add-to-cart={}, archive={}, coming-soon={}, result-count={}, body: {}, main: {})",
         body.len(),
         body.contains("No products"),
         body.contains("Add to cart"),
-        body.chars().take(300).collect::<String>()
+        body.contains("post-type-archive-product"),
+        lower.contains("coming soon"),
+        body.contains("woocommerce-result-count"),
+        body_tag,
+        main_tag
     );
     assert!(body.contains("Add to cart"), "shop must offer add-to-cart");
 }
