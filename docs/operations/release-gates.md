@@ -37,25 +37,41 @@ hijau di CI (instalasi terprovisi), arsip soak 60 menit + 6 jam ada per
 konvensi baseline (`data/bench/`), dan serve path embedded terkabel dengan
 fail-closed yang jujur.
 
-## Release candidate: NOT DONE
+## Release candidate: PARTIAL (rekor dev-box 2026-12-07 ada; hardware RC dedicated + SLO formal baru tetap terbuka)
 
 - Benchmark adalah mesin developer, satu-node; lab P1-B menambah angka release
   plus metodologi pengulangan: `bench-repeat.sh/.ps1` mengagregat N run menjadi
-  `reproducibility.json` dengan gerbang CV. Rekor RC itu sendiri (release,
-  workload 3x200/10 yang dikunci, hardware RC) dan SLO beban/soak formal masih
-  pekerjaan lanjutan — namun bukti soak 6 jam kini ada (73,6k request, 0 gagal,
-  slope -0,86 KB/menit, di mesin dev; bukan hardware RC).
+  `reproducibility.json` dengan gerbang CV. Bukti soak 6 jam ada (73,6k
+  request, 0 gagal, slope -0,86 KB/menit, di mesin dev; bukan hardware RC).
 - Perilaku recovery dan memori kini punya ambang penerimaan (lihat
   `resilience.md`: cap recovery per-leg, cap kill->first-200, cap recycle
   guardian, cap fail-fast sirkuit/drain, konservasi soak, bench-lab
   `--max-failures 0` di CI, plus SLO soak formal SLO-1–SLO-4 yang ditegakkan
-  `check-soak-slo.sh/.ps1` pada arsip 60 mnt dan 6 jam). Rekor
-  reprodusibilitas multi-run dan floor rps/p95 (butuh hardware RC + workload
-  dikonci) masih pekerjaan lanjutan.
+  `check-soak-slo.sh/.ps1` pada arsip 60 mnt dan 6 jam).
 - Matriks kompatibilitas menandai sisa batas SAPI dengan test yang dipin;
   session/JSON/form/komentar/REST tercakup di app asli.
 - Tidak ada isu keamanan kritis yang belum selesai; cerita integritas data
   adalah dok upgrade-rollback + backup-recovery (restore milik operator).
+
+### Tambahan bukti 2026-12-07 (sesi Windows Native + WSL Debian)
+
+Ringkasan: `docs/operations/rc-2026-12-07-summary.md`. Arsip mentah 30 hari di
+`data/bench/` (gitignore). Semua angka BUKAN SLA — delta vs baseline.
+
+| Sub-kriteria RC | Vonis | Bukti |
+|---|---|---|
+| Hardware tercatat per run | PARTIAL | `20261207T110701Z-windows-native-rc-hardware` (Win10 19045, AMD A8-9600 4C/4T, 8 GiB) + `20261207T115103Z-wsl-debian-rc-hardware` (WSL2 Debian 13, vCPU sama, 3,3 GiB). Dev-box, **bukan** hardware RC dedicated |
+| Workload dikunci, build release | DONE | `bench-lab` 200 req / conc 10 / workers 4 / release: one-shot, persistent, php-builtin di kedua OS, `failures == 0` semua |
+| Repeat 3x + gerbang CV 30% | DONE (WSL resmi) / PARTIAL (Windows manual) | WSL `bench-repeat.sh` resmi PASS: CV rps 1,93% / p50 2,39% / p95 8,68% (`reproducibility.json`). Windows manual 3x PASS mepet: 19,57% / 27,24% / 24,68% (outlier harness 24,88 RPS dibuang, terdokumentasi) |
+| Floor rps/p95 | PARTIAL | Delta vs baseline Nov membaik (mis. WSL persistent 73,48 RPS; Windows best 11,27). Floor lintas-mesin butuh hardware RC dedicated |
+| Soak smoke + formal | DONE (smoke baru) + DONE (formal lama) | Baru: Windows persistent release 2000/8 — pool 1000/1000, 1 recycle-budget; WSL debug 990/1000/917 (server 0 error, flake `curl` harness terdokumentasi). Lama: arsip 60 mnt + 6 jam PASS SLO-1–SLO-4 |
+| CI hijau termasuk WooCommerce | DONE | Run `47906636996` sukses: `p0d_wordpress` 13/13. Shop-loop sempat merah 5 run (fixture WC default coming-soon `yes`); dikunci `coming_soon=no` di `setup-woocommerce-smoke.sh` (komit `bd412f6`) |
+| Batas yang dicatat | DONE (dok) | PHP 8.6.0 WSL `unverified` (matriks 8.3–8.5); `gd`/`intl` WSL hilang; bug harness: `bench-repeat.ps1` cek `$LASTEXITCODE` + `soak.sh` menyembunyikan `curl` gagal |
+
+Vonis sementara: **PARTIAL**. Yang menutup ke DONE: (1) ulang di hardware RC
+dedicated (atau tetapkan dev-box ini sebagai hardware RC resmi), (2) tetapkan
+floor rps/p95 dari angka WSL stabil, (3) perbaiki 2 bug harness di atas,
+(4) lengkapi `gd`/`intl` + matriks PHP 8.6 bila diklaim.
 
 ## Stabil 1.0: NOT DONE
 
