@@ -23,12 +23,23 @@ fi
 # Best-effort: older/newer wp-cli+WC combos name the tool differently.
 "$WP" wc tool run install_pages --user=admin --path="$DIR" >/dev/null 2>&1 || true
 "$WP" rewrite flush --hard --path="$DIR" >/dev/null 2>&1 || true
-# Fixed smoke product (stable slug for tests). Reuses id 12 if present.
-if ! "$WP" post get 12 --path="$DIR" >/dev/null 2>&1; then
-  "$WP" post create --path="$DIR" --post_type=product --post_title="Smoke Pixel" \
-    --post_status=publish --porcelain >/dev/null
+# Fixed smoke product (stable slug for tests).
+# Prefer the WC CLI so product_type + visibility terms are correct: a bare
+# `wp post create --post_type=product` leaves the product resolvable via its
+# permalink and REST while the shop loop hides it (exactly the observed
+# 12-pass/1-fail signature). Fall back to the raw-post path on older stacks.
+ID=$("$WP" wc product list --slug=smoke-pixel --fields=id --format=ids --path="$DIR" --user=admin 2>/dev/null | tr ' ' '\n' | head -1 || true)
+if [ -z "${ID:-}" ]; then
+  ID=$("$WP" wc product create --path="$DIR" --user=admin --name="Smoke Pixel" --slug=smoke-pixel --type=simple --status=publish --regular_price=25 --stock_status=instock --catalog_visibility=visible --porcelain 2>/dev/null || true)
 fi
-ID=$("$WP" post list --path="$DIR" --post_type=product --fields=ID --format=ids | tr ' ' '\n' | head -1)
+if [ -z "${ID:-}" ]; then
+  if ! "$WP" post get 12 --path="$DIR" >/dev/null 2>&1; then
+    "$WP" post create --path="$DIR" --post_type=product --post_title="Smoke Pixel" \
+      --post_status=publish --porcelain >/dev/null
+  fi
+  ID=$("$WP" post list --path="$DIR" --post_type=product --fields=ID --format=ids | tr ' ' '\n' | head -1)
+  "$WP" post term add "$ID" product_type simple --path="$DIR" >/dev/null 2>&1 || true
+fi
 "$WP" post meta set "$ID" _price 25 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _regular_price 25 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _stock_status instock --path="$DIR" >/dev/null

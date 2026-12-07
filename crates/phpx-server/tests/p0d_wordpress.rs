@@ -489,7 +489,10 @@ async fn woocommerce_shop_lists_product() {
     assert_eq!(code, 200, "shop must be 200");
     assert!(
         body.contains("Smoke Pixel"),
-        "smoke product missing from shop, head: {}",
+        "smoke product missing from shop (len={}, no-products={}, add-to-cart={}, head: {})",
+        body.len(),
+        body.contains("No products"),
+        body.contains("Add to cart"),
         body.chars().take(300).collect::<String>()
     );
     assert!(body.contains("Add to cart"), "shop must offer add-to-cart");
