@@ -17,6 +17,12 @@ fi
 if ! "$WP" plugin is-active woocommerce --path="$DIR" 2>/dev/null; then
   "$WP" plugin install woocommerce --activate --path="$DIR"
 fi
+# WooCommerce pages (Shop/Cart/Checkout) are created by the setup wizard, not
+# by plugin activation. Without them /shop/ falls back to a not-found template
+# (HTTP 200 via CLI-SAPI) and the shop loop test fails while product/REST pass.
+# Best-effort: older/newer wp-cli+WC combos name the tool differently.
+"$WP" wc tool run install_pages --user=admin --path="$DIR" >/dev/null 2>&1 || true
+"$WP" rewrite flush --hard --path="$DIR" >/dev/null 2>&1 || true
 # Fixed smoke product (stable slug for tests). Reuses id 12 if present.
 if ! "$WP" post get 12 --path="$DIR" >/dev/null 2>&1; then
   "$WP" post create --path="$DIR" --post_type=product --post_title="Smoke Pixel" \
@@ -28,4 +34,7 @@ ID=$("$WP" post list --path="$DIR" --post_type=product --fields=ID --format=ids 
 "$WP" post meta set "$ID" _stock_status instock --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _stock 100 --path="$DIR" >/dev/null
 "$WP" post meta set "$ID" _visibility visible --path="$DIR" >/dev/null 2>&1 || true
+# Catalog visibility taxonomy (newer WC hides products without it from the shop
+# loop while product/REST still resolve). Best-effort across wp-cli versions.
+"$WP" wc product update "$ID" --catalog_visibility=visible --status=publish --path="$DIR" >/dev/null 2>&1 || true
 echo "[wc-smoke] ready at $DIR ($("$WP" plugin get woocommerce --field=version --path="$DIR" 2>/dev/null || echo version-unknown), product id=$ID)"
