@@ -23,6 +23,12 @@ fi
 # Best-effort: older/newer wp-cli+WC combos name the tool differently.
 "$WP" wc tool run install_pages --user=admin --path="$DIR" >/dev/null 2>&1 || true
 "$WP" rewrite flush --hard --path="$DIR" >/dev/null 2>&1 || true
+# The smoke fixture is a PUBLIC catalog: coming-soon mode must be off
+# regardless of WC defaults. WC enables it for new stores; guests then get
+# the woocommerce/coming-soon block instead of the product loop, while the
+# product permalink + authenticated REST still resolve (the exact 12-pass/
+# 1-fail signature: len=79938, no "Add to cart", no "No products").
+"$WP" option update woocommerce_coming_soon no --path="$DIR" 2>&1 || true
 # Fixed smoke product (stable slug for tests).
 # Prefer the WC CLI so product_type + visibility terms are correct: a bare
 # `wp post create --post_type=product` leaves the product resolvable via its
