@@ -63,15 +63,16 @@ Ringkasan: `docs/operations/rc-2026-12-07-summary.md`. Arsip mentah 30 hari di
 | Hardware tercatat per run | PARTIAL | `20261207T110701Z-windows-native-rc-hardware` (Win10 19045, AMD A8-9600 4C/4T, 8 GiB) + `20261207T115103Z-wsl-debian-rc-hardware` (WSL2 Debian 13, vCPU sama, 3,3 GiB). Dev-box, **bukan** hardware RC dedicated |
 | Workload dikunci, build release | DONE | `bench-lab` 200 req / conc 10 / workers 4 / release: one-shot, persistent, php-builtin di kedua OS, `failures == 0` semua |
 | Repeat 3x + gerbang CV 30% | DONE (WSL resmi) / PARTIAL (Windows manual) | WSL `bench-repeat.sh` resmi PASS: CV rps 1,93% / p50 2,39% / p95 8,68% (`reproducibility.json`). Windows manual 3x PASS mepet: 19,57% / 27,24% / 24,68% (outlier harness 24,88 RPS dibuang, terdokumentasi) |
-| Floor rps/p95 | PARTIAL | Delta vs baseline Nov membaik (mis. WSL persistent 73,48 RPS; Windows best 11,27). Floor lintas-mesin butuh hardware RC dedicated |
+| Floor rps/p95 | DONE (interim) | Ditetapkan 2026-12-08 di `performance.md`: persistent RPS ≥ 60 / p95 ≤ 100 ms (4 run WSL), one-shot RPS ≥ 18 / p95 ≤ 550 ms (provisional, 1 run). Berlaku hanya di hardware + workload terkunci `rc-hardware.md` §2–§3 |
 | Soak smoke + formal | DONE (smoke baru) + DONE (formal lama) | Baru: Windows persistent release 2000/8 — pool 1000/1000, 1 recycle-budget; WSL debug 990/1000/917 (server 0 error, flake `curl` harness terdokumentasi). Lama: arsip 60 mnt + 6 jam PASS SLO-1–SLO-4 |
 | CI hijau termasuk WooCommerce | DONE | Run `47906636996` sukses: `p0d_wordpress` 13/13. Shop-loop sempat merah 5 run (fixture WC default coming-soon `yes`); dikunci `coming_soon=no` di `setup-woocommerce-smoke.sh` (komit `bd412f6`) |
 | Batas yang dicatat | DONE (dok) | PHP 8.6.0 WSL `unverified` (matriks 8.3–8.5); `gd`/`intl` WSL hilang; bug harness: `bench-repeat.ps1` cek `$LASTEXITCODE` + `soak.sh` menyembunyikan `curl` gagal |
 
 Vonis sementara: **PARTIAL**. Yang menutup ke DONE: (1) ulang di hardware RC
-dedicated (atau tetapkan dev-box ini sebagai hardware RC resmi), (2) tetapkan
-floor rps/p95 dari angka WSL stabil, (3) perbaiki 2 bug harness di atas,
-(4) lengkapi `gd`/`intl` + matriks PHP 8.6 bila diklaim.
+dedicated (atau tetapkan dev-box ini sebagai hardware RC resmi — interimnya
+sudah dikunci di `rc-hardware.md`), (2) ~~tetapkan floor rps/p95 dari angka
+WSL stabil~~ ✅ DONE interim (`performance.md`, 2026-12-08), (3) perbaiki 2
+bug harness di atas, (4) lengkapi `gd`/`intl` + matriks PHP 8.6 bila diklaim.
 
 ## Stabil 1.0: NOT DONE
 

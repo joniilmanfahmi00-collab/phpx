@@ -22,6 +22,17 @@ Fungsinya: membangun gateway (`cargo build -p phpx-cli`), melayani `examples/van
 - Tanpa kontaminasi silang, jalur crash + drain + 503 dilatih (suite M4/M7 hijau).
 - Ambang recovery/guardian/soak di `resilience.md` hijau (cap per-leg, kill->first-200, latensi recycle, konservasi).
 - Smoke bench-lab: `failures == 0` (`--max-failures 0`); rps/p95 dicatat, bukan SLA absolut.
+- Floor formal interim (berlaku **hanya** di hardware terkunci `rc-hardware.md` §2 + workload terkunci §3: 200 req / conc 10 / workers 4 / release / `--max-failures 0`):
+
+  | Mode | RPS ≥ | warm p95 ≤ | Dasar (sesi 2026-12-07, WSL) |
+  |---|---|---|---|
+  | persistent | 60 | 100 ms | 4 run: RPS min 68,88, p95 maks 69,19 (margin ~15–45%) |
+  | one-shot | 18 | 550 ms | 1 run: 24,11 / 425,7 — **provisional**, wajib repeat sebelum final |
+
+  `cold_ms` dilaporkan tanpa gate (spawn noise by design). Floor = gerbang
+  mesin-terkunci, BUKAN SLA lintas-mesin; pindah hardware = kalibrasi ulang +
+  adendum. Ditetapkan 2026-12-08 dari arsip `data/bench/20261207T120650Z-*`
+  (repeat resmi CV 1,9/2,4/8,7%) — lihat `rc-2026-12-07-summary.md`.
 - Klaim adalah delta vs baseline yang checked-in, bukan SLA absolut. Log mentah disimpan 30 hari.
 
 ## Kunci baseline (RC)
