@@ -1,6 +1,7 @@
 # ADR-0014: Siklus Hidup Worker, Manajemen Sumber Daya & Recycling Adaptif
 
-- **Status:** Diusulkan (Proposed)
+- **Status:** Diterima (Accepted) — 2026-12-12, dengan satu pengecualian §5 yang dicatat di Seksi 8.
+- **Riwayat status:** Diusulkan 2026-11-17; dipertahankan Proposed per remediation plan 2026-11-25 ("tautkan test implementasi"); diterima setelah implementasi Fase A–D terpaut test hijau + soak terarsip.
 - **Tanggal:** 2026-11-17
 - **Lingkup:** Process Runtime, dengan persyaratan kompatibilitas untuk Embedded Runtime mendatang.
 - **Bahasa:** Isi utama dalam bahasa Indonesia (diterjemahkan dari bahasa Sunda; naskah asli berbahasa Sunda). Abstrak bahasa Inggris di bawah bersifat normatif untuk keselarasan antar-dokumen.
@@ -351,3 +352,21 @@ Ditolak sebagai strategi utama karena OOM killer merupakan mekanisme perlindunga
 - ADR-0011: Security and Isolation.
 - Dokumentasi FrankenPHP Worker: https://frankenphp.dev/docs/worker/
 - Konfigurasi Proses OpenSwoole: https://openswoole.com/docs/modules/swoole-server/configuration
+
+## 8. Catatan penerimaan (2026-12-12)
+
+Keputusan di Seksi 2 diterima karena keempat fase §4 terbukti terimplementasi
+dan terpaut test hijau di CI (run `47906636996` sukses penuh):
+
+| Fase | Implementasi | Bukti test/arsip |
+|---|---|---|
+| A deterministik | State machine P0-B, bounded pool + queue, recycle `max_requests`, drain, proteksi restart | `p0b_persistent`, `m1_pool`, `m7_resilience`, `p1a` drain/recovery |
+| B sadar-memori | Guardian soft/hard P0-C + sampler | `persistent_guardian_*` (soft recycle, hard terminate, sampler) |
+| C kompatibilitas | Vanilla + Laravel + WordPress + WooCommerce, uji leak state, soak panjang | `p0d_laravel` 5/5, `p0d_wordpress` 13/13, soak 60 mnt + 6 jam (SLO-1–SLO-4 PASS) |
+| D adaptif | Controller `adaptive_decide`, default `enabled=false` | `p2_adaptive`, didokumentasikan di `resilience.md` |
+
+**Pengecualian tercatat:** perbandingan benchmark lintas-runtime (§5:
+FrankenPHP, RoadRunner, Swoole/OpenSwoole, Nginx + PHP-FPM) belum dikerjakan —
+yang ada baru `php-builtin` via `bench-compare.sh`. Pengecualian ini tidak
+mengubah keputusan arsitektur; ia menjadi follow-up validasi, bukan penahan
+penerimaan. Klaim paritas tetap dilarang tanpa hasil berulang (§5).

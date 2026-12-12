@@ -3,7 +3,7 @@
 **Proyek:** PHPX\
 **Versi dokumen:** 0.1.0\
 **Status:** Baseline Accepted, tunduk pada validasi implementasi\
-**Terakhir diperbarui:** 2026-11-25 (jalur serve embedded P2 terkabel; soak 6 jam terarsip; ADR-0014 tetap Proposed, belum Accepted)
+**Terakhir diperbarui:** 2026-12-12 (ADR-0014 Diterima dengan satu pengecualian §5; bukti RC 2026-12-07; floor rps/p95 interim)
 
 Direktori ini mencatat keputusan arsitektural yang membentuk PHPX secara
 material. ADR bersifat imutabel setelah diterima: mengganti keputusan
@@ -242,11 +242,9 @@ membutuhkan ADR baru yang merujuk ADR sebelumnya.
     -   Perbedaan kapabilitas backend runtime didokumentasikan.
     -   Test kompatibilitas adalah gerbang rilis.
 
-## ADR-0014: Siklus hidup worker, manajemen resource dan recycling adaptif (Proposed)
+## ADR-0014: Siklus hidup worker, manajemen resource dan recycling adaptif (Accepted)
 
--   **Status:** Proposed (belum menjadi bagian baseline Accepted; sebagian
-    besar isinya — lifecycle terawasi, guardian memori, autoscale adaptif —
-    sudah terimplementasi di P0-B/P0-C/P2 dan dipin oleh test)
+-   **Status:** Accepted 2026-12-12 (pengecualian: perbandingan lintas-runtime §5 = follow-up; klaim paritas tetap dilarang). Fase A–D terimplementasi dan terpaut test hijau — lihat Seksi 8 di `adr/0014-worker-lifecycle-resource-management.md`.
 -   **Keputusan:** Tambahkan Runtime Health dan Memory Guardian ke Process
     Runtime. Siklus kanonis adalah `Starting -> Ready -> Busy -> Ready`,
     dengan `Ready/Busy -> Draining -> Stopped`,
@@ -275,7 +273,8 @@ membutuhkan ADR baru yang merujuk ADR sebelumnya.
         p50/p95/p99/max, RSS, restart, dan metrik recovery. Tanpa klaim
         paritas tanpa hasil berulang.
     -   Hingga diterima, SPEC Seksi 5 tetap normatif untuk baseline v0.1;
-        ADR-0014 menyempurnakannya.
+        ADR-0014 menyempurnakannya. (Diterima 2026-12-12; SPEC 5 tetap
+        berlaku, ADR-0014 memperluasnya.)
 
 ## Keputusan yang ditunda
 

@@ -1,7 +1,7 @@
 # Architecture Decision Records
 
 Keputusan arsitektur yang Diterima untuk PHPX v0.1 (ADR-0001 hingga
-ADR-0013), ditambah satu usulan ekstensi:
+ADR-0014):
 
 -   [ADR-0001: Identitas dan lingkup
     produk](0001-product-identity-and-scope.md)
@@ -25,11 +25,12 @@ ADR-0013), ditambah satu usulan ekstensi:
 -   [ADR-0013: Kebijakan rilis dan kompatibilitas](0013-release-policy.md)
 -   [ADR-0014: Siklus hidup worker, manajemen sumber daya, dan
     recycling adaptif](0014-worker-lifecycle-resource-management.md) —
-    Status: Diusulkan (Proposed). Memperluas SPEC Bagian 5 dan Bagian 8
-    dengan siklus hidup, ambang memori soft/hard, dan penskalaan adaptif
-    yang ditunda. Isi utama dalam bahasa Indonesia (diterjemahkan dari
-    bahasa Sunda) dengan kepala abstrak bahasa Inggris.
+    Status: Diterima (Accepted) 2026-12-12, dengan satu pengecualian §5
+    (perbandingan lintas-runtime = follow-up). Memperluas SPEC Bagian 5
+    dan Bagian 8 dengan siklus hidup, ambang memori soft/hard, dan
+    penskalaan adaptif yang ditunda. Isi utama dalam bahasa Indonesia
+    (diterjemahkan dari bahasa Sunda) dengan kepala abstrak bahasa Inggris.
 
 Lihat [semua keputusan dalam satu dokumen](../ARCHITECTURE_DECISIONS.md)
 untuk konteks dan konsekuensi. Ringkasan ADR-0014 disertakan di sana
-sebagai Diusulkan (Proposed), belum menjadi bagian dari basis Diterima.
+sebagai Diterima.

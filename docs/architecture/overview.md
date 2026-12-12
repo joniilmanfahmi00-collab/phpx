@@ -40,5 +40,5 @@ Lingkup M6: runtime embedded — dahulunya stub kapasitas (M6.1), kini live pada
 
 ## Keputusan
 
-Accepted: ADR-0001..0013. Proposed: ADR-0014 (siklus hidup worker + guardian memori).
+Accepted: ADR-0001..0014 (ADR-0014 diterima 2026-12-12, pengecualian §5 tercatat).
 Lihat `docs/ARCHITECTURE_DECISIONS.md` dan `docs/adr/README.md`.
